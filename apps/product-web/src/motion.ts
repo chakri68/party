@@ -3,8 +3,10 @@
 
 const EASE = "cubic-bezier(.2, .8, .2, 1)";
 
-function reduced(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+export function reduced(): boolean {
+  return matchMedia(REDUCED_MOTION).matches;
 }
 
 /**

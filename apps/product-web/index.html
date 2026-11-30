@@ -212,6 +212,12 @@
       </section>
     </main>
     <!--site:footer-->
+    <!-- The landing page only: a little room under the footer, drawn by
+         src/footer-scene.ts. Decoration, so screen readers skip it. -->
+    <div class="scene" aria-hidden="true">
+      <div class="wrap"><div class="stage"><div class="props"></div><div class="couch"></div><div class="floor"></div></div></div>
+      <div class="mark"><span data-l="C">C</span><span data-l="o">o</span><span data-l="u">u</span><span data-l="c">c</span><span data-l="h">h</span><span data-l="P">P</span><span data-l="a">a</span><span data-l="r">r</span><span data-l="t">t</span><span data-l="y">y</span><span class="dot">.</span></div>
+    </div>
     <script type="module">
       import { boot } from "/src/landing.ts";
       boot();

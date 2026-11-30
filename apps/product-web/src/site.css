@@ -23,6 +23,16 @@
   --good: #3c6e00;
   --bad: #b3261e;
   --brand-card-stroke: #0e0e0c;
+  /* The landing footer's little room (footer-scene.ts). */
+  --paper: #fffdf8;
+  --couch: #24231f;
+  --cushion: #34332d;
+  --mark-line: #d6d2c4;
+  --pot: #d9cdb6;
+  --leaf: #6c9330;
+  --string: #b9b4a4;
+  --warm: #ffd98a;
+  --bloom: 0.55;
   --font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --wrap: 1120px;
   --gutter: 16px;
@@ -46,6 +56,13 @@
     --good: #c6f432;
     --bad: #ff7b7b;
     --brand-card-stroke: transparent;
+    --couch: #2a2925;
+    --cushion: #3b3a33;
+    --mark-line: #34332d;
+    --pot: #4a463d;
+    --leaf: #8fb83a;
+    --string: #4a4840;
+    --bloom: 1;
   }
 }
 
@@ -576,6 +593,125 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
 .foot-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
 .foot-links a:hover { color: var(--ink); text-decoration: underline; }
 .foot-note { color: var(--muted); font-size: 0.875rem; }
+
+/* Landing footer: a little room where logo cards come and sit on a couch,
+   over a giant outlined wordmark that peeks up from the bottom edge.
+   src/footer-scene.ts builds the room to the width and moves the cards.
+   .room-live: full motion. .lamp-on: lamp and lights lit. .lamp-flick:
+   the one flicker the first time the room is seen. */
+.site-foot:has(+ .scene) .foot-inner { padding-bottom: 8px; }
+.scene { position: relative; width: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; --stage-h: 147px; }
+@media (min-width: 664px) { .scene { --stage-h: 196px; } }
+.stage { position: relative; height: var(--stage-h); }
+/* The floor runs the full width: on a wide screen the cards walk in from
+   the screen edge, past the content column. .scene clips it. */
+.floor { position: absolute; left: -100vw; right: -100vw; bottom: 0; height: 1px; background: var(--line); }
+
+.couch, .props > i, .props > svg { position: absolute; bottom: 0; display: block; }
+.couch > i { position: absolute; display: block; }
+.couch .back { background: var(--couch); border-radius: 14px 14px 6px 6px; z-index: 1; }
+.couch .cushion { background: var(--cushion); border-radius: 9px 9px 4px 4px; z-index: 3; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .18); }
+.couch .arm { background: var(--couch); border-radius: 12px 12px 4px 4px; z-index: 3; }
+.couch .leg { background: var(--couch); bottom: 0; border-radius: 0 0 2px 2px; }
+
+.props .rug {
+  z-index: 1;
+  border-radius: 3px 3px 0 0;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, var(--bg)) 0 14px, color-mix(in srgb, var(--accent) 40%, var(--bg)) 14px 22px);
+}
+.props .glow {
+  z-index: 0;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), transparent);
+}
+.props .lamp-base, .props .lamp-pole { background: var(--couch); z-index: 1; border-radius: 3px; }
+.props .lamp-shade { z-index: 1; background: var(--cushion); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+.props .pot { z-index: 2; background: var(--pot); clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+.props .leaf {
+  z-index: 1;
+  background: var(--leaf);
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--lr));
+}
+.props .lights { top: 0; bottom: auto; z-index: 0; overflow: visible; pointer-events: none; }
+.lights .wire { fill: none; stroke: var(--string); stroke-width: 1; opacity: .8; }
+/* Each light is a tiny hot point with a soft bloom, no bulb outline.
+   Off, only the dim points show on the wire. */
+.lights .dot-off { fill: var(--string); }
+.lights .lit { opacity: 0; }
+.lights .bloom { opacity: var(--bloom); }
+
+.lamp-on .props .glow, .lamp-on .lights .lit { opacity: 1; }
+.lamp-on .props .lamp-shade { background: color-mix(in srgb, var(--accent) 80%, var(--paper)); }
+/* Dark for a beat, a few stutters, then on. */
+.lamp-flick .props .glow, .lamp-flick .lights .lit { animation: scene-flicker 1.4s steps(1, end); }
+.lamp-flick .props .lamp-shade { transition: background .2s .85s; }
+@keyframes scene-flicker { 0% { opacity: 0; } 21% { opacity: .7; } 31% { opacity: .1; } 40% { opacity: .9; } 48% { opacity: .2; } 61%, 100% { opacity: 1; } }
+/* Each light breathes on its own slow clock, so the string shimmers
+   instead of pulsing in step. */
+.room-live .lights .on { animation: scene-twinkle var(--tt) ease-in-out var(--td) infinite alternate; }
+@keyframes scene-twinkle { from { opacity: 1; } to { opacity: .45; } }
+.room-live .props .leaf { animation: scene-sway 4.5s ease-in-out var(--ld) infinite alternate; }
+@keyframes scene-sway { to { transform: rotate(calc(var(--lr) + 6deg)); } }
+
+.pal {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--cw);
+  height: var(--ch);
+  margin-left: calc(var(--cw) / -2);
+  cursor: pointer;
+  touch-action: manipulation;
+  will-change: transform;
+}
+.pal .body { position: relative; width: 100%; height: 100%; border-radius: 20% / 15%; transform-origin: 50% 100%; }
+.pal.lime .body { background: var(--accent); }
+.pal.paper .body { background: var(--paper); box-shadow: inset 0 0 0 2px var(--brand-card-stroke); }
+.pal .eye {
+  position: absolute;
+  top: 24%;
+  width: 15%;
+  height: 13%;
+  background: #0e0e0c;
+  border-radius: 50%;
+  translate: calc(var(--look, 0) * 18%) 0;
+}
+.pal .eye:first-child { left: 26%; }
+.pal .eye:nth-child(2) { right: 26%; }
+.room-live .pal .eye { transition: translate .25s ease; animation: scene-blink var(--blink, 4s) infinite; }
+@keyframes scene-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.pal.paper svg { position: absolute; left: 28%; bottom: 14%; width: 44%; fill: #0e0e0c; opacity: .85; }
+
+.mark {
+  position: relative;
+  font-weight: 700;
+  font-size: clamp(4.25rem, 17.2vw, 15rem);
+  letter-spacing: -0.05em;
+  line-height: .8;
+  height: .66em;
+  padding-top: .16em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  cursor: default;
+}
+.mark span { position: relative; display: inline-block; color: transparent; -webkit-text-stroke: 2px var(--mark-line); }
+.mark .dot { color: var(--accent); -webkit-text-stroke: 0; }
+/* The lime fill sits over the outline, so lighting a letter is only an
+   opacity change. --p is set from footer-scene.ts. */
+.mark span[data-l]::after {
+  content: attr(data-l);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  opacity: var(--p, 0);
+}
+.room-live .mark span { will-change: transform; }
 
 /* Pricing page */
 .page-head { padding-top: 40px; padding-bottom: 8px; display: grid; gap: 16px; }
