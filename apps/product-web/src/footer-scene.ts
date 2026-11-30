@@ -388,6 +388,8 @@ export function bootFooterScene(): void {
   function start(): void {
     if (running || reduced() || !visible) return;
     running = true;
+    // The CSS loops (blink, sway, twinkle) follow the frame loop.
+    scene!.classList.add("room-moving");
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -396,6 +398,9 @@ export function bootFooterScene(): void {
   function stop(): void {
     running = false;
     cancelAnimationFrame(raf);
+    scene!.classList.remove("room-moving");
+    // Back on screen, the letters start flat until the pointer moves again.
+    pointerX = null;
   }
 
   // A lived-in first frame, so the room reads before anything moves.
@@ -496,7 +501,8 @@ export function bootFooterScene(): void {
   whenSettled(() => {
     new IntersectionObserver(
       (entries) => {
-        visible = entries[0]!.isIntersecting;
+        // A fast scroll can hand over in and out together: the last one is now.
+        visible = entries[entries.length - 1]!.isIntersecting;
         if (visible) {
           firstLook();
           start();
@@ -509,6 +515,9 @@ export function bootFooterScene(): void {
   // A new width rebuilds the room. A height change (a phone's address bar)
   // only moves the letters' centres.
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // A wheel scroll moves the word away without any pointermove, so drop
+  // the pointer until it moves again.
+  addEventListener("scroll", () => (pointerX = null), { passive: true });
   addEventListener("resize", () => {
     clearTimeout(timer);
     timer = setTimeout(() => (Math.abs(stage.clientWidth - S.W) > 2 ? reset() : measure()), 150);

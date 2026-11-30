@@ -14,7 +14,11 @@ describe("the couch scene under the footer", () => {
   });
 
   it("has nothing a keyboard can reach inside it", () => {
-    const scene = file("index.html").match(/<div class="scene"[\s\S]*?<\/div>\s*<\/div>\s*<script/)![0];
-    expect(scene).not.toMatch(/<(a|button|input|select|textarea)\b|tabindex/);
+    const index = file("index.html");
+    const start = index.indexOf('<div class="scene"');
+    const end = index.indexOf("<script", start);
+    expect(start, "scene markup").toBeGreaterThan(-1);
+    expect(end, "script after the scene").toBeGreaterThan(start);
+    expect(index.slice(start, end)).not.toMatch(/<(a|button|input|select|textarea)\b|tabindex/);
   });
 });

@@ -597,11 +597,15 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
 /* Landing footer: a little room where logo cards come and sit on a couch,
    over a giant outlined wordmark that peeks up from the bottom edge.
    src/footer-scene.ts builds the room to the width and moves the cards.
-   .room-live: full motion. .lamp-on: lamp and lights lit. .lamp-flick:
-   the one flicker the first time the room is seen. */
+   .room-live: full motion asked for. .room-moving: the frame loop is
+   running (on screen, after the page fade), so the CSS loops run then too.
+   .lamp-on: lamp and lights lit. .lamp-flick: the one flicker the first
+   time the room is seen. */
 .site-foot:has(+ .scene) .foot-inner { padding-bottom: 8px; }
 .scene { position: relative; width: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; --stage-h: 147px; }
-@media (min-width: 664px) { .scene { --stage-h: 196px; } }
+/* The same switch as footer-scene.ts: the stage's own width, 600px. */
+.scene .wrap { container-type: inline-size; }
+@container (min-width: 600px) { .stage { --stage-h: 196px; } }
 .stage { position: relative; height: var(--stage-h); }
 /* The floor runs the full width: on a wide screen the cards walk in from
    the screen edge, past the content column. .scene clips it. */
@@ -651,9 +655,9 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
 @keyframes scene-flicker { 0% { opacity: 0; } 21% { opacity: .7; } 31% { opacity: .1; } 40% { opacity: .9; } 48% { opacity: .2; } 61%, 100% { opacity: 1; } }
 /* Each light breathes on its own slow clock, so the string shimmers
    instead of pulsing in step. */
-.room-live .lights .on { animation: scene-twinkle var(--tt) ease-in-out var(--td) infinite alternate; }
+.room-moving .lights .on { animation: scene-twinkle var(--tt) ease-in-out var(--td) infinite alternate; }
 @keyframes scene-twinkle { from { opacity: 1; } to { opacity: .45; } }
-.room-live .props .leaf { animation: scene-sway 4.5s ease-in-out var(--ld) infinite alternate; }
+.room-moving .props .leaf { animation: scene-sway 4.5s ease-in-out var(--ld) infinite alternate; }
 @keyframes scene-sway { to { transform: rotate(calc(var(--lr) + 6deg)); } }
 
 .pal {
@@ -663,10 +667,10 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
   width: var(--cw);
   height: var(--ch);
   margin-left: calc(var(--cw) / -2);
-  cursor: pointer;
-  touch-action: manipulation;
   will-change: transform;
 }
+/* Tapping a card only does something with full motion. */
+.room-live .pal { cursor: pointer; touch-action: manipulation; }
 .pal .body { position: relative; width: 100%; height: 100%; border-radius: 20% / 15%; transform-origin: 50% 100%; }
 .pal.lime .body { background: var(--accent); }
 .pal.paper .body { background: var(--paper); box-shadow: inset 0 0 0 2px var(--brand-card-stroke); }
@@ -681,14 +685,14 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
 }
 .pal .eye:first-child { left: 26%; }
 .pal .eye:nth-child(2) { right: 26%; }
-.room-live .pal .eye { transition: translate .25s ease; animation: scene-blink var(--blink, 4s) infinite; }
+.room-moving .pal .eye { transition: translate .25s ease; animation: scene-blink var(--blink, 4s) infinite; }
 @keyframes scene-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 .pal.paper svg { position: absolute; left: 28%; bottom: 14%; width: 44%; fill: #0e0e0c; opacity: .85; }
 
 .mark {
   position: relative;
   font-weight: 700;
-  font-size: clamp(4.25rem, 17.2vw, 15rem);
+  font-size: clamp(3.25rem, 17.2vw, 15rem);
   letter-spacing: -0.05em;
   line-height: .8;
   height: .66em;
@@ -700,6 +704,10 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
 }
 .mark span { position: relative; display: inline-block; color: transparent; -webkit-text-stroke: 2px var(--mark-line); }
 .mark .dot { color: var(--accent); -webkit-text-stroke: 0; }
+@media (prefers-color-scheme: light) {
+  /* As the hero's full stop: lime on off-white needs an ink outline. */
+  .mark .dot { -webkit-text-stroke: 2px var(--ink); }
+}
 /* The lime fill sits over the outline, so lighting a letter is only an
    opacity change. --p is set from footer-scene.ts. */
 .mark span[data-l]::after {
