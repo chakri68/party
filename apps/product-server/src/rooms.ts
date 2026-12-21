@@ -7,6 +7,7 @@ import { clientIp } from "./http.ts";
 import { userWithTier } from "./auth.ts";
 import { productSoundOwner } from "./sounds.ts";
 import { verifyTurnstile } from "./turnstile.ts";
+import { bump, bumpIfFirstToday, dayOf, dayStart } from "./counts.ts";
 
 const WINDOW_MS = 6 * 3_600_000;
 const MAX_FREE_PER_IP = 5;
@@ -76,13 +77,28 @@ async function freeCounts(env: ProductEnv, ip: string, since: number): Promise<{
   return { mine: row?.mine ?? 0, all: row?.all_rooms ?? 0 };
 }
 
-/** The `onRoomCreated` hook: one row per room, for the abuse caps. Only a keyed hash of the IP is kept. */
+/** The browser's yes-or-no: this host started a room on an earlier day. */
+export const HOSTED_BEFORE = "x-cp-hosted-before";
+
+/**
+ * The `onRoomCreated` hook: one row per room, for the abuse caps. Only a keyed
+ * hash of the IP is kept. The day's totals go up in the same trip: a room, and
+ * a host when this IP had no room yet today (returning, when the browser says
+ * it hosted on an earlier day).
+ */
 export function recordRoom(db: Db, ipHashKey: string | undefined, now: () => number = Date.now) {
   return async (code: string, grant: { tier: string }, request: Request): Promise<void> => {
-    await db
-      .prepare("INSERT INTO rooms (code, tier, ip_hash, created_at) VALUES (?, ?, ?, ?)")
-      .bind(code, grant.tier, await ipHash(ipHashKey, clientIp(request)), now())
-      .run();
+    const t = now();
+    const hash = await ipHash(ipHashKey, clientIp(request));
+    const day = dayOf(t);
+    const firstToday = (key: string) => bumpIfFirstToday(db, day, key, hash, dayStart(t));
+    await db.batch([
+      firstToday("hosts"),
+      ...(request.headers.get(HOSTED_BEFORE) === "1" ? [firstToday("hosts:returning")] : []),
+      bump(db, day, "rooms"),
+      bump(db, day, `rooms:${grant.tier}`),
+      db.prepare("INSERT INTO rooms (code, tier, ip_hash, created_at) VALUES (?, ?, ?, ?)").bind(code, grant.tier, hash, t),
+    ]);
   };
 }
 

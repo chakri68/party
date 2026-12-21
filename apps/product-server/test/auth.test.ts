@@ -79,7 +79,7 @@ describe("magic link", () => {
     expect(setCookie).toMatch(/^cp_session=[\w-]+; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=2592000$/);
 
     const me = await (await s.call("GET", "/api/me", { cookie: `cp_session=${s.cookieOf(v)}` })).json();
-    expect(me).toEqual({ id: expect.any(String), email: "a@x.com", tier: "free", plan: null, purchases: [] });
+    expect(me).toEqual({ id: expect.any(String), email: "a@x.com", tier: "free", plan: null, purchases: [], notifyPass: false });
   });
 
   it("stores only hashes of the login and session tokens", async () => {
@@ -344,6 +344,7 @@ describe("session", () => {
       tier: "pass",
       plan: { source: "grant", startsAt: T0, endsAt: null },
       purchases: [],
+      notifyPass: false,
     });
   });
 

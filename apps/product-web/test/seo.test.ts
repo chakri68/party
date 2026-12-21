@@ -77,3 +77,17 @@ describe("seo", () => {
     expect(xml).toContain("<loc>https://couchpartygames.com/terms</loc></url>");
   });
 });
+
+describe("free for now", async () => {
+  const { PASS_GAMES_FREE_FOR_NOW } = await import("@games/product-server/catalog-data");
+  it.runIf(PASS_GAMES_FREE_FOR_NOW)("tags the Host Pass games as free for now and says they are free for now on the landing and pricing pages", () => {
+    const index = prerender(page("index"), "index", false);
+    expect(index).toContain('<span class="tag-pass">Host Pass</span><span class="tag-free">Free for now</span>');
+    expect(index).toContain("Games with the Host Pass tag are free for now.");
+    for (const name of ["index", "pricing"]) {
+      const out = prerender(page(name), name, false);
+      expect(out).toContain("<strong>Host Pass games are free for now.</strong>");
+      expect(out).not.toContain("Buying opens soon.");
+    }
+  });
+});

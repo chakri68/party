@@ -18,6 +18,7 @@
     /* My sounds' "Get Host Pass" lines: the shell's yellow is too faint on light. 5.9:1 on --bg. */
     --warn: #8a5a00;
     --cp-focus: #4a6600;
+    --studio-sage: #8ea889;
   }
   html.cp-start:has(main.home) :is(button, input, a):focus-visible { outline-color: var(--cp-focus); }
   html.cp-start:has(main.home) input:focus { border-color: var(--cp-focus); }
@@ -141,7 +142,23 @@ html:has(main.home) .cp-foot { display: block; }
 html:has(main.home) body { display: flex; flex-direction: column; min-height: 100dvh; }
 html:has(main.home) #app { flex: 1 0 auto; min-height: 0; }
 .cp-foot-inner { max-width: 1120px; margin: 0 auto; padding: 32px 16px 40px; display: grid; gap: 18px; }
-@media (min-width: 760px) { .cp-foot-inner { grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; padding-left: 32px; padding-right: 32px; } }
+@media (min-width: 760px) { .cp-foot-inner { grid-template-columns: auto 1fr; align-items: center; gap: 24px 32px; padding-left: 32px; padding-right: 32px; } }
+/* The last row: the copyright, and the studio's signature (studio.ts) under it, as on the site's footer. */
+.cp-foot-base { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+:root { --studio-sage: #b5c9ae; }
+.foot-studio { display: block; width: 19rem; max-width: 100%; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: opacity 0.2s ease; }
+.foot-studio:hover { opacity: 0.8; }
+.foot-studio:active { opacity: 0.6; }
+.foot-studio .sig { display: block; width: 100%; height: auto; }
+.sig-made { fill: var(--muted); }
+.sig-word, .sig-ink { fill: var(--ink); }
+.sig-accent { fill: var(--studio-sage); }
+/* The mark turns in a slow orbit, as at the end of the money app (a turn every
+   7.2 s, the studio's motion.md). Still when less motion is asked for. */
+@media (prefers-reduced-motion: no-preference) {
+  .sig-orbit { transform-box: fill-box; transform-origin: center; animation: sig-orbit 7.2s linear infinite; }
+}
+@keyframes sig-orbit { to { transform: rotate(360deg); } }
 .cp-foot-links { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 0.9375rem; }
 .cp-foot-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
 .cp-foot-links a:hover { color: var(--ink); text-decoration: underline; }
@@ -185,6 +202,10 @@ html:has(main.home) #app { flex: 1 0 auto; min-height: 0; }
 .cp-po-body { margin: 0; color: var(--muted); }
 .cp-po-note { margin: 0; color: var(--muted); font-size: 14px; }
 .cp-po-note a { color: var(--ink); text-underline-offset: 3px; }
+.cp-po-pass { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 8px; color: var(--muted); font-size: 14px; }
+.cp-po-tag { padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; font-weight: 700; line-height: 1.6; }
+.cp-po-studio { margin-top: 20px; display: flex; justify-content: center; }
+.cp-po-studio .foot-studio { width: 17rem; }
 .cp-cta {
   display: flex;
   align-items: center;

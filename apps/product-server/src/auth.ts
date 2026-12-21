@@ -7,6 +7,7 @@ import type { ProductEnv } from "./env.ts";
 import {
   clearCookie, clientIp, json, OAUTH_COOKIE, readCookie, redirect, safeNext, SESSION_COOKIE, setCookie,
 } from "./http.ts";
+import { notifyPassOn } from "./notify.ts";
 import { deleteLibrary } from "./sounds.ts";
 import { verifyTurnstile } from "./turnstile.ts";
 
@@ -263,8 +264,8 @@ export async function handleAuth(request: Request, env: ProductEnv, deps: AuthDe
       const now = deps.now();
       const user = await userWithTier(env.DB, request, now);
       if (!user) return json({ email: null, tier: "free" });
-      const [plan, purchases] = await Promise.all([activePlan(env.DB, user.id, now), listPurchases(env.DB, user.id)]);
-      return json({ id: user.id, email: user.email, tier: user.tier, plan, purchases });
+      const [plan, purchases, notifyPass] = await Promise.all([activePlan(env.DB, user.id, now), listPurchases(env.DB, user.id), notifyPassOn(env.DB, user.id)]);
+      return json({ id: user.id, email: user.email, tier: user.tier, plan, purchases, notifyPass });
     }
     case "DELETE /api/account": {
       const user = await userFromRequest(env.DB, request, deps.now());

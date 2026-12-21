@@ -10,6 +10,7 @@ import { grant } from "../src/entitlements.ts";
 import type { ProductEnv } from "../src/env.ts";
 import { hmacHex, newId, sha256Hex, type Db } from "../src/db.ts";
 import { productGames, PRODUCT_LIMITS } from "../src/catalog.ts";
+import { PASS_GAMES_FREE_FOR_NOW } from "../src/catalog-data.ts";
 import { handleUpgrade, productPolicy, recordRoom } from "../src/rooms.ts";
 import { gamesFor } from "@games/server/games";
 import { createFetch } from "@games/server/worker";
@@ -314,6 +315,7 @@ describe("catalog", () => {
     expect(Object.keys(g)).toEqual(expect.arrayContaining(["blind-rally", "rally", "treasure-hunt"]));
   });
   it("limits", () => {
-    expect(PRODUCT_LIMITS).toEqual({ premiumGameIds: ["blind-rally", "rally", "treasure-hunt", "dominion", "long-trail", "wilds"], freeMaxPlayers: 8 });
+    // Free for now: free rooms get every game, and only the seat cap stays.
+    expect(PRODUCT_LIMITS).toEqual({ premiumGameIds: PASS_GAMES_FREE_FOR_NOW ? [] : ["blind-rally", "rally", "treasure-hunt", "dominion", "long-trail", "wilds"], freeMaxPlayers: 8 });
   });
 });

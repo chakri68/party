@@ -7,6 +7,8 @@ import { handleRazorpay, realRazorpayDeps } from "./billing/razorpay.ts";
 import { handleConfig } from "./config.ts";
 import { maskProfanity } from "./filter.ts";
 import { prune } from "./prune.ts";
+import { countGame } from "./counts.ts";
+import { handleNotify } from "./notify.ts";
 import { handleUpgrade, productPolicy, realRoomDeps, realUpgradeDeps, recordRoom } from "./rooms.ts";
 
 export class Room extends RoomBase {
@@ -20,6 +22,10 @@ export class Room extends RoomBase {
   protected override filterText() {
     return maskProfanity;
   }
+  protected override gameStarted(gameId: string) {
+    const env = this.env as unknown as Env;
+    this.ctx.waitUntil(countGame(env.DB, Date.now(), gameId).catch((err) => console.error("count game:", err)));
+  }
 }
 
 export default {
@@ -30,6 +36,8 @@ export default {
     if (config) return config;
     const admin = await handleAdmin(request, env);
     if (admin) return admin;
+    const notify = await handleNotify(request, env.DB, Date.now());
+    if (notify) return notify;
     const upgrade = await handleUpgrade(request, env, realUpgradeDeps);
     if (upgrade) return upgrade;
     const razorpay = await handleRazorpay(request, env, realRazorpayDeps(env));

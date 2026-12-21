@@ -32,6 +32,7 @@
   --leaf: #6c9330;
   --string: #b9b4a4;
   --warm: #ffd98a;
+  --studio-sage: #8ea889; /* the studio signature's second shape (footer) */
   --bloom: 0.55;
   --font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --wrap: 1120px;
@@ -62,6 +63,7 @@
     --pot: #4a463d;
     --leaf: #8fb83a;
     --string: #4a4840;
+    --studio-sage: #b5c9ae;
     --bloom: 1;
   }
 }
@@ -455,6 +457,17 @@ img, svg { display: block; }
   font-weight: 700;
   line-height: 1.6;
 }
+.tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+/* Free for now (PASS_GAMES_FREE_FOR_NOW): beside the Host Pass tag, quieter. */
+.tag-free {
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
 .gallery-note { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
 
 /* Host Pass band: the one dark panel in light mode. */
@@ -506,6 +519,12 @@ img, svg { display: block; }
   color: var(--band-ink);
 }
 .prices-soon strong { color: var(--accent); font-size: 1.125rem; }
+/* "Email me when it opens" (notify-pass.ts): its own line in the box. */
+.soon-notify { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 0.9375rem; color: var(--band-muted); }
+.soon-notify:empty { display: none; }
+.soon-notify a, .soon-notify .link { color: var(--band-ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; min-height: 40px; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.soon-notify a { display: inline-flex; align-items: center; }
+.soon-error { flex-basis: 100%; color: var(--bad); }
 .prices-soon + .prices { margin-top: 12px; }
 .band-card > .prices-soon:first-child { margin-top: 0; }
 /* With JS, held back (its space kept) until /api/config says whether buying
@@ -588,11 +607,34 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
   display: grid;
   gap: 18px;
 }
-@media (min-width: 760px) { .foot-inner { grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; } }
+@media (min-width: 760px) { .foot-inner { grid-template-columns: auto 1fr; align-items: center; gap: 24px 32px; } }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 0.9375rem; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
 .foot-links a:hover { color: var(--ink); text-decoration: underline; }
 .foot-note { color: var(--muted); font-size: 0.875rem; }
+.foot-base {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+/* The studio's signature (partials/footer.html). Pressed, it only softens. */
+.foot-studio { display: block; width: 19rem; max-width: 100%; -webkit-tap-highlight-color: transparent; transition: opacity 0.2s ease; }
+.foot-studio:hover { opacity: 0.8; }
+.foot-studio:active { opacity: 0.6; }
+.foot-studio .sig { display: block; width: 100%; height: auto; }
+.sig-made { fill: var(--muted); }
+.sig-word, .sig-ink { fill: var(--ink); }
+.sig-accent { fill: var(--studio-sage); }
+/* The mark turns in a slow orbit, as at the end of the money app (a turn every
+   7.2 s, the studio's motion.md). Still when less motion is asked for. */
+@media (prefers-reduced-motion: no-preference) {
+  .sig-orbit { transform-box: fill-box; transform-origin: center; animation: sig-orbit 7.2s linear infinite; }
+}
+@keyframes sig-orbit { to { transform: rotate(360deg); } }
 
 /* Landing footer: a little room where logo cards come and sit on a couch,
    over a giant outlined wordmark that peeks up from the bottom edge.
@@ -601,8 +643,10 @@ html.js [data-soon]:not(.ready) { visibility: hidden; animation: soon-fallback 0
    running (on screen, after the page fade), so the CSS loops run then too.
    .lamp-on: lamp and lights lit. .lamp-flick: the one flicker the first
    time the room is seen. */
-.site-foot:has(+ .scene) .foot-inner { padding-bottom: 8px; }
-.scene { position: relative; width: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; --stage-h: 147px; }
+.site-foot:has(+ .scene) .foot-inner { padding-bottom: 28px; }
+/* Clipped at the sides and bottom (the floor and walking cards run past the
+   edges), but open above, so the string lights' glow is not cut flat. */
+.scene { position: relative; width: 100%; overflow-x: clip; clip-path: inset(-80px 0 0 0); user-select: none; -webkit-user-select: none; --stage-h: 147px; }
 /* The same switch as footer-scene.ts: the stage's own width, 600px. */
 .scene .wrap { container-type: inline-size; }
 @container (min-width: 600px) { .stage { --stage-h: 196px; } }

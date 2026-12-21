@@ -1,4 +1,4 @@
-import { PRODUCT_NAMES } from "@games/product-server/catalog-data";
+import { PASS_GAMES_FREE_FOR_NOW, PREMIUM_GAME_IDS, PRODUCT_NAMES } from "@games/product-server/catalog-data";
 import { roomsPath, startShell } from "@games/web/shell";
 import "@games/web/style.css";
 import { createRoom as apiCreateRoom, me, upgradeRoom } from "./api.ts";
@@ -47,6 +47,8 @@ startShell({
   createRoom,
   hostKeyFor,
   onLockedGame: openPassSheet,
+  // Host Pass games, while they are free for now: tagged in the room's picker too, as on the site.
+  gameTag: (id) => (PASS_GAMES_FREE_FOR_NOW && PREMIUM_GAME_IDS.includes(id) ? "Host Pass, free for now" : null),
   partyOver,
   nameOverrides: PRODUCT_NAMES,
   createText: PLAY_CREATE_TEXT,

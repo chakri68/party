@@ -3,7 +3,8 @@ import type { PlanId, Provider } from "@games/product-server/billing-plans";
 export type Plan = { source: string; startsAt?: number; endsAt: number | null };
 export type Purchase = { plan: string; amount: number; currency: string; status: string; createdAt: number };
 /** Signed out, only email (null) and tier come back. */
-export type Me = { id?: string; email: string | null; tier: "free" | "pass"; plan?: Plan | null; purchases?: Purchase[] };
+/** `notifyPass`: they asked for an email when Host Pass opens. */
+export type Me = { id?: string; email: string | null; tier: "free" | "pass"; plan?: Plan | null; purchases?: Purchase[]; notifyPass?: boolean };
 /** Public ids for checkout. Null on /api/config when billing is off or not set up. */
 export type Billing = {
   provider: Provider;
@@ -53,11 +54,41 @@ export function loadConfig(): Promise<Config> {
   return config;
 }
 
+const HOSTED = "cp-first-hosted";
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Has this browser started a room on an earlier day? Only that yes or no goes
+ * to the server, so the day's totals can count returning hosts. The browser
+ * keeps the date of its first room; nothing that names anyone.
+ */
+export function hostedBefore(day = today()): boolean {
+  try {
+    const first = localStorage.getItem(HOSTED);
+    return !!first && first < day;
+  } catch {
+    return false;
+  }
+}
+
+export function noteHosted(day = today()): void {
+  try {
+    if (!localStorage.getItem(HOSTED)) localStorage.setItem(HOSTED, day);
+  } catch {
+    // Private mode or full storage: this host just counts as new.
+  }
+}
+
 export async function createRoom(turnstileToken: string | null, path = "/api/rooms"): Promise<{ code: string; hostKey: string } | { error: string }> {
   try {
-    const res = await post(path, undefined, turnstileToken ? { "x-turnstile-token": turnstileToken } : {});
+    const headers: Record<string, string> = turnstileToken ? { "x-turnstile-token": turnstileToken } : {};
+    if (hostedBefore()) headers["x-cp-hosted-before"] = "1";
+    const res = await post(path, undefined, headers);
     const body = (await res.json()) as { code?: string; hostKey?: string; error?: string };
-    if (res.ok && body.code && body.hostKey) return { code: body.code, hostKey: body.hostKey };
+    if (res.ok && body.code && body.hostKey) {
+      noteHosted();
+      return { code: body.code, hostKey: body.hostKey };
+    }
     return { error: body.error ?? "Could not create a room." };
   } catch {
     return { error: FAIL };
@@ -75,6 +106,15 @@ export async function upgradeRoom(code: string, hostKey: string): Promise<Result
 export async function redeem(code: string): Promise<Result> {
   try {
     return await result(await post("/api/account/redeem", { code }));
+  } catch {
+    return { ok: false, error: FAIL };
+  }
+}
+
+/** "Email me when Host Pass opens", on or off. Signed in only. */
+export async function setNotifyPass(on: boolean): Promise<Result> {
+  try {
+    return await result(await post("/api/account/notify-pass", undefined, {}, on ? "PUT" : "DELETE"));
   } catch {
     return { ok: false, error: FAIL };
   }

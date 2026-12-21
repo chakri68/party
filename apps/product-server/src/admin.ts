@@ -1,4 +1,6 @@
 import { safeEqual } from "@games/protocol";
+import { readCounts } from "./counts.ts";
+import { notifyPassCount } from "./notify.ts";
 import { createCode, listCodes, revokeCode } from "./comps.ts";
 import { newId, normalizeEmail, type Db } from "./db.ts";
 import { grant, relay } from "./entitlements.ts";
@@ -86,6 +88,13 @@ export async function handleAdmin(request: Request, env: ProductEnv, now: () => 
   }
 
   if (route === "GET /api/admin/codes") return json(await listCodes(db));
+
+  if (route === "GET /api/admin/counts") {
+    const days = Number(url.searchParams.get("days") ?? 14);
+    if (!Number.isInteger(days) || days < 1 || days > 366) return BAD();
+    const [counts, waiting] = await Promise.all([readCounts(db, now(), days), notifyPassCount(db)]);
+    return json({ counts, waiting });
+  }
 
   const rev = request.method === "POST" ? /^\/api\/admin\/codes\/([^/]+)\/revoke$/.exec(url.pathname) : null;
   if (rev) {

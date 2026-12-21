@@ -34,7 +34,9 @@ function sitePartials(beacon: string | undefined): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        let out = html.replace(/<!--site:(\w+)-->/g, (_, name: string) => partial(name));
+        // Twice: a partial can hold another (the footer holds the studio signature).
+        let out = html;
+        for (let i = 0; i < 2; i++) out = out.replace(/<!--site:([\w-]+)-->/g, (_, name: string) => partial(name));
         if (beacon) {
           const tag = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: beacon })}'></script>`;
           out = out.replace("</body>", `${tag}\n</body>`);

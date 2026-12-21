@@ -2,7 +2,7 @@
 // and writes the list into index.html, so crawlers and link previews see every
 // game without running any JS. The browser never loads this file.
 
-import { FREE_MAX_PLAYERS, PREMIUM_GAME_IDS, PRODUCT_NAMES } from "@games/product-server/catalog-data";
+import { FREE_MAX_PLAYERS, PASS_GAMES_FREE_FOR_NOW, PREMIUM_GAME_IDS, PRODUCT_NAMES } from "@games/product-server/catalog-data";
 import { GAME_SECTIONS, games, overrideGameNames } from "@games/web/games";
 
 overrideGameNames(PRODUCT_NAMES);
@@ -36,7 +36,9 @@ export function galleryModel(): GallerySection[] {
       .map(([gid, e]) => {
         const { name, description, minPlayers: lo, maxPlayers: hi } = e.manifest;
         const pass = PREMIUM_GAME_IDS.includes(gid);
-        return { id: gid, name, description, ...playerCounts(lo, hi, pass), pass, computers: e.manifest.computers === true && !pass };
+        // Free for now: a Host Pass game is played in a free room, so it counts and plays like one.
+        const locked = pass && !PASS_GAMES_FREE_FOR_NOW;
+        return { id: gid, name, description, ...playerCounts(lo, hi, locked), pass, computers: e.manifest.computers === true && !locked };
       }),
   })).filter((s) => s.games.length > 0);
 }
@@ -87,7 +89,8 @@ export function galleryHtml(model: GallerySection[]): string {
     .map((s) => {
       const items = s.games
         .map((g) => {
-          const tag = g.pass ? `<span class="tag-pass">Host Pass</span>` : "";
+          // Free for now: still named as a Host Pass game, so nobody is surprised when it is not free.
+          const tag = g.pass ? `<span class="tags"><span class="tag-pass">Host Pass</span>${PASS_GAMES_FREE_FOR_NOW ? `<span class="tag-free">Free for now</span>` : ""}</span>` : "";
           const link = g.computers ? `<a class="game-try" href="/play?game=${encodeURIComponent(g.id)}">Play with computers</a>` : "";
           return `<li class="${g.pass ? "game game-pass" : "game"}"><div class="game-top"><span class="game-name">${esc(g.name)}</span>${tag}</div><p class="game-desc">${esc(g.description)}</p><p class="game-players">${esc(g.players)}${g.passPlayers ? `<span class="game-more"><span aria-hidden="true"> · </span>${esc(g.passPlayers)}</span>` : ""}</p>${link}</li>`;
         })

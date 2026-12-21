@@ -8,6 +8,7 @@ import { loadConfig, meOrNull, type Billing } from "./api.ts";
 import { PAY_DOWN, PAY_LATE, PAY_SLOW, buy, foreverPass, takeBuyParam } from "./buy.ts";
 import { bootFooterScene } from "./footer-scene.ts";
 import { bootGallery } from "./gallery-collapse.ts";
+import { mountNotifyPass, takeNotifyParam } from "./notify-pass.ts";
 import { fadeIn, morph, revealOnScroll, riseIn, rollText, slideDetails, whenSettled } from "./motion.ts";
 
 /**
@@ -148,6 +149,7 @@ function showPrices(): void {
   const timer = setTimeout(reveal, 400);
   // Taken before anything else, so a reload can't start a second purchase.
   const wanted = takeBuyParam(new URL(location.href));
+  const notify = takeNotifyParam(new URL(location.href));
   loadConfig()
     .then(async (c) => {
       // Prices first, so they never wait on /api/me.
@@ -155,7 +157,10 @@ function showPrices(): void {
       // Buying is open: the "opens soon" line goes, even for someone who can't buy more.
       // Not open: it shows.
       if (c.billing) document.querySelectorAll("[data-soon]").forEach((s) => s.remove());
-      else showSoon();
+      else {
+        showSoon();
+        void mountNotifyPass([...document.querySelectorAll<HTMLElement>("[data-soon]")], notify);
+      }
       clearTimeout(timer);
       reveal();
       // A pass with no end can't get more time, so its holder sees the strip as

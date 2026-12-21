@@ -6,6 +6,7 @@
 //   pnpm admin code new [--uses N] [--days N | --forever] [--note text] [--prefix FAM]
 //   pnpm admin code list
 //   pnpm admin code revoke <code>
+//   pnpm admin counts [--days N]
 //
 // --url <base> (default https://couchpartygames.com), --local (http://127.0.0.1:8788).
 // The key comes from COUCHPARTY_ADMIN_KEY. parseArgs is pure so a test can read it.
@@ -23,6 +24,7 @@ export const USAGE = `Usage:
   pnpm admin code new [--uses N] [--days N | --forever] [--note text] [--prefix FAM]
   pnpm admin code list
   pnpm admin code revoke <code>
+  pnpm admin counts [--days N]
 Options: --url <base>, --local, --help. Key: COUCHPARTY_ADMIN_KEY.`;
 
 const VALUE_FLAGS = new Set(["--url", "--days", "--uses", "--note", "--prefix"]);
@@ -70,6 +72,10 @@ export function parseArgs(argv) {
     if (flags.prefix !== undefined) body.prefix = flags.prefix;
     return { url, request: { method: "POST", path: "/api/admin/codes", body } };
   }
+  if (cmd === "counts") {
+    const n = flags.days === undefined ? 14 : positiveInt("days", flags.days);
+    return { url, request: { method: "GET", path: `/api/admin/counts?days=${n}` } };
+  }
   if (cmd === "code" && sub === "list") return { url, request: { method: "GET", path: "/api/admin/codes" } };
   if (cmd === "code" && sub === "revoke") {
     return { url, request: { method: "POST", path: `/api/admin/codes/${encodeURIComponent(need(2, "code"))}/revoke` } };
@@ -79,6 +85,23 @@ export function parseArgs(argv) {
 
 function isMain() {
   return process.argv[1] !== undefined && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+}
+
+/** One line a day: rooms, hosts (returning), games, then each game played. */
+export function countsLines(days) {
+  if (days.length === 0) return ["No counts yet."];
+  return days.map(({ day, counts: c }) => {
+    const games = Object.entries(c)
+      .filter(([k]) => k.startsWith("game:"))
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, n]) => `${k.slice(5)} ${n}`);
+    const head = `${day}  rooms ${c.rooms ?? 0} (pass ${c["rooms:pass"] ?? 0})  hosts ${c.hosts ?? 0} (returning ${c["hosts:returning"] ?? 0})  games ${c.games ?? 0}`;
+    return games.length ? `${head}\n            ${games.join(", ")}` : head;
+  });
+}
+
+function printCounts(days) {
+  for (const line of countsLines(days)) console.log(line);
 }
 
 function fail(msg) {
@@ -117,7 +140,11 @@ async function main() {
   }
   if (!res.ok) fail(`${res.status} ${data?.error ?? text}`);
 
-  if (Array.isArray(data)) {
+  if (data && Array.isArray(data.counts)) {
+    printCounts(data.counts);
+    if (typeof data.waiting === "number") console.log(`\nAsked to hear when Host Pass opens: ${data.waiting}`);
+  }
+  else if (Array.isArray(data)) {
     if (data.length === 0) console.log("No codes.");
     for (const c of data) {
       const span = c.days === null ? "forever" : `${c.days}d`;

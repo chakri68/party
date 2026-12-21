@@ -113,6 +113,20 @@ Secrets go in with `wrangler secret put` and never into git. The two vars go in 
 
     `!pnpm admin code new --uses 20 --forever --note family`
 
+## Free for now, and daily counts
+
+Until buying opens, `PASS_GAMES_FREE_FOR_NOW` in `apps/product-server/src/catalog-data.ts` is `true`. Free rooms then get the Host Pass games too; only bigger rooms (up to 16) still need Host Pass. The game list keeps their "Host Pass" tag and adds "Free for now" beside it, and the landing and pricing pages say so. Set it to `false` in the same deploy that turns `BILLING` on.
+
+Room notes go after a day, so the `daily_counts` table keeps totals per UTC day: `rooms`, `rooms:free`, `rooms:pass`, `hosts` (an IP's first room that day), `hosts:returning` (of those, browsers that started a room on an earlier day; the browser keeps only the date of its first room and sends a yes or no), `games` and `game:<id>` (each deal, restarts too). Counts only; nothing names anyone. Read them with `pnpm admin counts` (`--days N`, default 14). Migration `0003` adds the table.
+
+### Email me when Host Pass opens
+
+While buying is shut, the "free for now" box on the landing and pricing pages offers "Email me when it opens" (`src/notify-pass.ts`). Signed out, it links to sign-in and comes back with `?notify=1`, which turns it on. It sets `users.notify_pass_at` (migration `0004`) through `PUT`/`DELETE /api/account/notify-pass`; `/api/me` returns `notifyPass`. `pnpm admin counts` ends with how many asked. Nothing sends the email: when buying opens, read the list once (`SELECT email FROM users WHERE notify_pass_at IS NOT NULL`), send it by hand through Resend, then clear the column, as the privacy page promises.
+
+### Where "free for now" shows
+
+The games list (a "Free for now" tag beside "Host Pass"), the room's game picker ("Host Pass, free for now", through the shell's `gameTag`), the landing and pricing boxes, and the end of a party when the night's top game was a Host Pass game. All of it follows `PASS_GAMES_FREE_FOR_NOW`.
+
 ## Billing
 
 Host Pass is paid. Razorpay takes the payment when Cloudflare's `CF-IPCountry` header is `IN`, in rupees. Paddle takes it everywhere else, as Merchant of Record, so it handles tax. Passes are one-time, not subscriptions, and they stack: a second pass starts when the first ends. After a payment the server asks the provider right away whether it went through, and grants the pass. Webhooks are the backup for when the tab closes mid-payment, and they are the only way a refund reaches us.
