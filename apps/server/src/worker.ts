@@ -56,6 +56,9 @@ export class RoomBase extends Server<Env> {
     return undefined;
   }
 
+  /** Told each time a game is dealt in this room. Nothing by default. */
+  protected gameStarted(_gameId: string, _seats: number): void {}
+
   /** Chat/name filter. None by default. */
   protected filterText(): ((s: string) => string) | undefined {
     return undefined;
@@ -86,6 +89,7 @@ export class RoomBase extends Server<Env> {
         tierLimits: this.tierLimits(),
         filterText: this.filterText(),
         soundPacks: soundPacksFor(this.env as ServerEnv),
+        onGameStarted: (gameId, seats) => this.gameStarted(gameId, seats),
         ...(turnCredentials && { turnCredentials }),
       };
       this.#runtime = new RoomRuntime(this.name, host, this.games(), "sevens");

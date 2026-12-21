@@ -121,6 +121,8 @@ export interface RoomHost {
   turnCredentials?(ttlSeconds: number): Promise<IceServer[] | null>;
   /** Packs besides free whose ids the room relays by shape. Their lists live outside the room. Absent: free only. */
   soundPacks?: readonly string[];
+  /** Told each time a game is dealt (a restart too), with how many seats play it, computers included. For counts; a throw is logged and ignored. */
+  onGameStarted?(gameId: string, seats: number): void;
 }
 
 // ---------------------------------------------------------------------------
@@ -1115,6 +1117,11 @@ export class RoomRuntime {
     // Suggestions are for the next pick; once a game starts they've done their job.
     for (const s of data.seats) delete s.suggestion;
     delete data.botRun;
+    try {
+      this.host.onGameStarted?.(def.manifest.id, n);
+    } catch (err) {
+      this.host.logError(err);
+    }
     return this.applyTransition(transition, true);
   }
 
