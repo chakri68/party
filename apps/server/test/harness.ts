@@ -61,6 +61,8 @@ export class World {
   turn?: (ttlSeconds: number) => Promise<IceServer[] | null> = undefined;
   /** Packs besides free the room relays. Set before building the room. */
   soundPacks: string[] = [];
+  /** Games dealt so far, as [gameId, seats], from onGameStarted. */
+  started: [string, number][] = [];
 
   host(): RoomHost {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
@@ -92,6 +94,7 @@ export class World {
       tierLimits: this.tierLimits,
       filterText: this.filterText,
       soundPacks: this.soundPacks,
+      onGameStarted: (gameId, seats) => void this.started.push([gameId, seats]),
       // Read at use, so a test may set `turn` after the room is built.
       get turnCredentials() {
         return world.turn;
