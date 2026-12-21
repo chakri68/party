@@ -33,6 +33,15 @@ describe("the shell seam", () => {
     overrideGameNames({ dominion: "Dominion" });
   });
 
+  it("takes a host app's game tag, and has none by default", () => {
+    configure({});
+    expect(shellConfig().gameTag("dominion")).toBeNull();
+    configure({ gameTag: (id) => (id === "dominion" ? "Free for now" : null) });
+    expect(shellConfig().gameTag("dominion")).toBe("Free for now");
+    expect(shellConfig().gameTag("sevens")).toBeNull();
+    configure({});
+  });
+
   it("keeps the host app's party-over hook, and has none by default", () => {
     configure({});
     expect(shellConfig().partyOver).toBeUndefined();

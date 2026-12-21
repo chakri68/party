@@ -1302,6 +1302,7 @@ export class RoomView implements View {
         onclick: () => openDialog(`How to play ${name}`, h("p", { class: "muted" }, description), h("ul", { class: "rules" }, entry.rules.map((r) => h("li", {}, r)))),
       }, "Rules");
 
+      const extraTag = shellConfig().gameTag(id);
       let shownWants = Infinity; // no bounce on the first fill
       const refresh = (room: RoomPublicState) => {
         const players = room.seats.filter((s) => s.presence !== "left").length;
@@ -1320,7 +1321,7 @@ export class RoomView implements View {
         replaceChildren(nameLine, [
           name,
           current ? h("span", { class: "tag" }, "current") : null,
-          locked ? h("span", { class: "tag" }, "Host Pass") : null,
+          locked ? h("span", { class: "tag" }, "Host Pass") : extraTag ? h("span", { class: "tag" }, extraTag) : null,
           best ? h("span", { class: "tag best" }, icon("star"), `Best for ${players}`) : null,
         ]);
         meta.className = `game-option-meta${tooMany || botBlock ? " warn" : ""}`;

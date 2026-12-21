@@ -66,6 +66,12 @@ export interface ShellOptions {
   createRoom?: (setup?: RoomSetup) => Promise<CreateRoomResult>;
   hostKeyFor?: (code: string) => string | null;
   onLockedGame?: (gameId: string, code: string) => void;
+  /**
+   * A host app's own tag on a game the room can play, beside its name in the
+   * game picker (CouchParty: "Free for now"). Null: no tag. A locked game shows
+   * "Host Pass" instead.
+   */
+  gameTag?: (gameId: string) => string | null;
   nameOverrides?: Record<string, string>;
   beforeStart?: (outlet: HTMLElement) => void;
   /**
@@ -116,6 +122,7 @@ const defaults: Config = {
   createRoom: defaultCreateRoom,
   hostKeyFor: () => getOwnerKey(),
   onLockedGame: () => {},
+  gameTag: () => null,
   extraPacks: [],
   soundsAuth: () => {
     const key = getOwnerKey();
